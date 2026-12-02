@@ -58,3 +58,19 @@ python scripts/concurrent_booking.py --api http://127.0.0.1:8000 --token YOUR_AC
 В корне есть `AGENTS.md`, `.aider.conf.yml`, `.aiderignore` и `CONVENTIONS.md`; в `docs/` лежат SPEC, PLAN, AI_LOG, AI_REVIEW и шаблон AGENT_REPORT. Текущая запись в `docs/prompts/` фиксирует начальную работу ChatGPT, но **не является полной нативной историей Aider/OpenCode**. Для строгого выполнения требования преподавателя запусти Aider или OpenCode, продолжи разработку/аудит в реальных сессиях и сохрани оригинальные экспорты всех сессий в `docs/prompts/`. Не представляй реконструированные записи как реальные логи агента.
 
 `docs/AGENT_REPORT.md` заполняется в конце по фактическим промптам, коммитам, проверкам и времени; не оставляй шаблонные значения перед сдачей.
+
+### Установка на Windows
+
+Из PowerShell в корне проекта:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\scripts\setup_windows.ps1
+```
+Затем открой два отдельных терминала и запусти:
+```powershell
+.\scripts\run_backend_windows.ps1
+```
+```powershell
+.\scripts\run_frontend_windows.ps1
+```
+Открой http://localhost:5173. Скрипт установки создаёт `.env` из примера; перед использованием проверь пароль БД и замени `DJANGO_SECRET_KEY` на случайную строку.
