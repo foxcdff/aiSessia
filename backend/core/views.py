@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from .models import Service, Vehicle, Booking, RefreshSession, AuditLog, User
-from .permissions import IsAdminRole, IsMechanicOrAdmin
+from .permissions import IsAdminRole, IsMechanicOrAdmin, IsClientOrAdmin
 from .serializers import (UserSerializer, RegisterSerializer, LoginSerializer, ServiceSerializer,
     VehicleSerializer, BookingSerializer, BookingCreateSerializer, StatusSerializer, AuditLogSerializer)
 from .services import create_booking, change_booking_status
@@ -88,7 +88,7 @@ class VehicleViewSet(viewsets.ModelViewSet):
     serializer_class = VehicleSerializer
     def get_permissions(self):
         if self.action in ('create', 'update', 'partial_update', 'destroy'):
-            return [permissions.IsAuthenticated()]
+            return [IsClientOrAdmin()]
         return [permissions.IsAuthenticated()]
     def get_queryset(self):
         if self.request.user.role == User.Role.ADMIN: return Vehicle.objects.select_related('owner').all()

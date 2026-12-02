@@ -7,3 +7,7 @@ class IsAdminRole(BasePermission):
 class IsMechanicOrAdmin(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated and (request.user.role in ('mechanic', 'admin') or request.user.is_superuser))
+
+class IsClientOrAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and request.user.is_authenticated and (request.user.role in ('client', 'admin') or request.user.is_superuser))
