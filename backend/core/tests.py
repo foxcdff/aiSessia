@@ -83,6 +83,10 @@ class BookingRulesTests(BookingBase):
         api=APIClient(); api.force_authenticate(self.mechanic)
         response=api.post('/api/bookings/', {'service':self.service.id,'vehicle':self.vehicle.id,'mechanic':self.mechanic.id,'start_at':self.start.isoformat()}, format='json')
         self.assertEqual(response.status_code,403)
+    def test_mechanic_cannot_create_client_vehicle(self):
+        api=APIClient(); api.force_authenticate(self.mechanic)
+        response=api.post('/api/vehicles/', {'make':'Kia','model':'Rio','year':2021,'plate_number':'MECH001'}, format='json')
+        self.assertEqual(response.status_code,403)
 
 class RefreshTokenTests(BookingBase):
     def test_logout_revokes_refresh_session(self):
