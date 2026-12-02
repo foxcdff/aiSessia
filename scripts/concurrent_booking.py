@@ -3,6 +3,7 @@
 import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -15,8 +16,10 @@ parser.add_argument('--vehicle', type=int, required=True)
 parser.add_argument('--start', required=True, help='ISO-8601 datetime with timezone')
 args = parser.parse_args()
 payload = json.dumps({'mechanic':args.mechanic,'service':args.service,'vehicle':args.vehicle,'start_at':args.start}).encode()
+barrier = Barrier(10)
 
 def send(_):
+    barrier.wait(timeout=20)
     req = Request(args.api.rstrip('/')+'/api/bookings/', data=payload, headers={'Authorization':'Bearer '+args.token,'Content-Type':'application/json'}, method='POST')
     try:
         with urlopen(req, timeout=30) as response: return response.status

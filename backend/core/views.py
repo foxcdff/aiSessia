@@ -187,7 +187,7 @@ class ReportCSVView(APIView):
             date_from = datetime.strptime(request.query_params.get('from', ''), '%Y-%m-%d').date()
             date_to = datetime.strptime(request.query_params.get('to', ''), '%Y-%m-%d').date()
         except ValueError: raise ValidationError('Укажите from и to в формате YYYY-MM-DD')
-        if date_to <= date_from: raise ValidationError('Дата to должна быть позже from')
+        if date_to < date_from: raise ValidationError('Дата to должна быть позже from')
         start = timezone.make_aware(datetime.combine(date_from, time.min)); end = timezone.make_aware(datetime.combine(date_to + timedelta(days=1), time.min))
         sql = """SELECT s.id, s.name, COUNT(b.id) AS total_bookings,
                  COALESCE(SUM(b.status = %s), 0) AS cancelled_bookings

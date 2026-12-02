@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -27,11 +27,17 @@ class Command(BaseCommand):
             obj,_=Service.objects.get_or_create(name=name, defaults={'category':cat,'duration_minutes':duration,'price':Decimal(price),'description':f'Профессиональная услуга: {name.lower()}.', 'image_url':'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800'})
             services.append(obj)
         vehicle,_=Vehicle.objects.get_or_create(plate_number='777ABC01', defaults={'owner':client,'make':'Toyota','model':'Camry','year':2018,'vin':'DEMO123456789'})
-        # Thirty historical demo records spaced apart to avoid overlaps.
-        base=timezone.now().replace(hour=9,minute=0,second=0,microsecond=0)-timedelta(days=45)
-        for i in range(30):
+        # Twenty-five historical records and five upcoming records for the live demo.
+        base=timezone.make_aware(datetime(2026, 10, 1, 9, 0))
+        for i in range(25):
             service=services[i % len(services)]
             start=base+timedelta(days=i, hours=(i%4)*2)
             end=start+timedelta(minutes=service.duration_minutes)
-            booking,_=Booking.objects.get_or_create(client=client, mechanic=mechanic, service=service, vehicle=vehicle, start_at=start, defaults={'end_at':end,'status':Booking.Status.CANCELLED if i%7==0 else Booking.Status.COMPLETED})
+            Booking.objects.get_or_create(client=client, mechanic=mechanic, service=service, vehicle=vehicle, start_at=start, defaults={'end_at':end,'status':Booking.Status.CANCELLED if i%7==0 else Booking.Status.COMPLETED})
+        for i in range(5):
+            service=services[i]
+            day=timezone.localdate()+timedelta(days=i+1)
+            start=timezone.make_aware(datetime.combine(day, datetime.min.time()).replace(hour=9+i*2))
+            end=start+timedelta(minutes=service.duration_minutes)
+            Booking.objects.get_or_create(client=client, mechanic=mechanic, service=service, vehicle=vehicle, comment=f'seed_demo_future_{i}', defaults={'start_at':start,'end_at':end,'status':Booking.Status.CONFIRMED if i%2 else Booking.Status.CREATED})
         self.stdout.write(self.style.SUCCESS('Demo data ready: 3 users, 20 services, 1 vehicle, at least 30 bookings'))

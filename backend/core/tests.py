@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import RefreshToken
 from .models import Service, Vehicle, Booking, RefreshSession, AuditLog
 from .services import create_booking, change_booking_status, BookingConflict
 
@@ -90,9 +91,16 @@ class BookingRulesTests(BookingBase):
 
 class RefreshTokenTests(BookingBase):
     def test_logout_revokes_refresh_session(self):
-        raw='example-refresh-token'; session=RefreshSession.objects.create(user=self.client_user,token_hash=RefreshSession.hash_token(raw),expires_at=timezone.now()+timedelta(days=1))
-        api=APIClient(); api.force_authenticate(self.client_user); response=api.post('/api/auth/logout/',{'refresh':raw},format='json')
-        self.assertEqual(response.status_code,204); session.refresh_from_db(); self.assertIsNotNone(session.revoked_at)
+        raw=str(RefreshToken.for_user(self.client_user))
+        session=RefreshSession.objects.create(user=self.client_user,token_hash=RefreshSession.hash_token(raw),expires_at=timezone.now()+timedelta(days=1))
+        api=APIClient(); api.force_authenticate(self.client_user)
+        valid=api.post('/api/auth/refresh/',{'refresh':raw},format='json')
+        self.assertEqual(valid.status_code,200)
+        response=api.post('/api/auth/logout/',{'refresh':raw},format='json')
+        self.assertEqual(response.status_code,204)
+        session.refresh_from_db(); self.assertIsNotNone(session.revoked_at)
+        revoked=api.post('/api/auth/refresh/',{'refresh':raw},format='json')
+        self.assertEqual(revoked.status_code,401)
 
 class ConcurrentBookingTests(TransactionTestCase):
     reset_sequences=True
@@ -105,9 +113,10 @@ class ConcurrentBookingTests(TransactionTestCase):
         # Must run on MySQL/InnoDB; SQLite ignores select_for_update semantics.
         import threading
         from django.db import close_old_connections
-        start=timezone.now()+timedelta(days=4); results=[]; lock=threading.Lock()
+        start=timezone.now()+timedelta(days=4); results=[]; lock=threading.Lock(); barrier=threading.Barrier(10)
         def worker():
             close_old_connections()
+            barrier.wait(timeout=20)
             try:
                 create_booking(client=self.client_user,mechanic_id=self.mechanic.id,service=self.service,vehicle=self.vehicle,start_at=start)
                 result='created'

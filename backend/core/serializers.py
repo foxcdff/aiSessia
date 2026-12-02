@@ -1,4 +1,5 @@
 from django.contrib.auth import authenticate
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from .models import User, Service, Vehicle, Booking, AuditLog
 
@@ -13,6 +14,9 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['email', 'username', 'password', 'first_name', 'last_name', 'phone']
+    def validate_password(self, value):
+        validate_password(value)
+        return value
     def create(self, validated_data):
         return User.objects.create_user(role=User.Role.CLIENT, **validated_data)
 
@@ -35,6 +39,10 @@ class ServiceSerializer(serializers.ModelSerializer):
     def validate_duration_minutes(self, value):
         if value < 1:
             raise serializers.ValidationError('Длительность услуги должна быть не меньше 1 минуты')
+        return value
+    def validate_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError('Цена услуги не может быть отрицательной')
         return value
 
 class VehicleSerializer(serializers.ModelSerializer):

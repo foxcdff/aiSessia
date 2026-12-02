@@ -1,13 +1,22 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
 from .models import User, Service, MechanicProfile, Vehicle, Booking, RefreshSession, AuditLog
 
 @admin.register(User)
-class CustomUserAdmin(UserAdmin):
-    ordering = ('email',)
-    list_display = ('email','username','role','is_active')
-    fieldsets = ((None, {'fields': ('email','username','password')}), ('Personal info', {'fields': ('first_name','last_name','phone')}), ('Permissions', {'fields': ('role','is_active','is_staff','is_superuser','groups','user_permissions')}))
-    add_fieldsets = ((None, {'classes': ('wide',), 'fields': ('email','username','password1','password2','role')}),)
-    USERNAME_FIELD='email'
+class CustomUserAdmin(admin.ModelAdmin):
+    list_display = ('email', 'username', 'role', 'is_active', 'is_staff')
+    list_filter = ('role', 'is_active', 'is_staff')
+    search_fields = ('email', 'username', 'first_name', 'last_name')
 
-admin.site.register([Service, MechanicProfile, Vehicle, Booking, RefreshSession, AuditLog])
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ('name', 'category', 'duration_minutes', 'price', 'is_active')
+    list_filter = ('category', 'is_active')
+    search_fields = ('name', 'description')
+
+@admin.register(Booking)
+class BookingAdmin(admin.ModelAdmin):
+    list_display = ('id', 'client', 'mechanic', 'service', 'start_at', 'end_at', 'status')
+    list_filter = ('status', 'service')
+    search_fields = ('client__email', 'mechanic__email', 'vehicle__plate_number')
+
+admin.site.register([MechanicProfile, Vehicle, RefreshSession, AuditLog])
