@@ -13,3 +13,6 @@ Read `docs/SPEC.md`, `docs/PLAN.md` and `CONVENTIONS.md` before changing code.
 - Ignore cancelled and completed bookings when checking active conflicts.
 - Never trust a client-supplied user id. Derive ownership from `request.user`.
 - Keep client querysets ownership-scoped and add regression tests for direct access to another user's booking.
+- Save booking status and its audit event in one transaction.
+- Keep report aggregation in parameterized SQL; date constraints for bookings belong in the LEFT JOIN condition.
+- Run concurrency tests against MySQL 8/InnoDB, not SQLite. Record actual commands and outcomes; never claim unexecuted checks passed.
