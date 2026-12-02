@@ -32,6 +32,10 @@ class ServiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Service
         fields = '__all__'
+    def validate_duration_minutes(self, value):
+        if value < 1:
+            raise serializers.ValidationError('Длительность услуги должна быть не меньше 1 минуты')
+        return value
 
 class VehicleSerializer(serializers.ModelSerializer):
     class Meta:
