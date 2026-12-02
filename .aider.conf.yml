@@ -1,0 +1,8 @@
+# Aider session persistence. Start Aider from the repository root.
+model: gemini/gemini-2.5-flash
+edit-format: diff
+auto-commits: false
+read: CONVENTIONS.md
+gitignore: false
+chat-history-file: docs/prompts/aider.chat.history.md
+input-history-file: docs/prompts/aider.input.history
