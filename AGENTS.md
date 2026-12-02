@@ -11,3 +11,5 @@ Read `docs/SPEC.md`, `docs/PLAN.md` and `CONVENTIONS.md` before changing code.
 - For booking creation, lock the mechanic row with `select_for_update()` as the first query inside `transaction.atomic()`; only then check interval overlap and insert.
 - Treat intervals as half-open: `existing.start_at < new_end AND existing.end_at > new_start`.
 - Ignore cancelled and completed bookings when checking active conflicts.
+- Never trust a client-supplied user id. Derive ownership from `request.user`.
+- Keep client querysets ownership-scoped and add regression tests for direct access to another user's booking.
