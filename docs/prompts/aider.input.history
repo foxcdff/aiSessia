@@ -1,0 +1,40 @@
+# 2026-12-02 18:10:15.120411
++Создай начальную структуру проекта AutoService Booking по SPEC.md и PLAN.md: модели User, Service, MechanicProfile, Vehicle, Booking, RefreshSession, AuditLog и начальную миграцию.
+
+# 2026-12-02 18:24:40.551209
++Реализуй регистрацию, вход, обновление и отзыв refresh-токенов через SHA-256 хеш в RefreshSession, а также каталог услуг с поиском и пагинацией.
+
+# 2026-12-02 18:42:11.883102
++Добавь создание бронирования в services.py с транзакцией и блокировкой строки механика через select_for_update(), а также смену статусов с записью в AuditLog.
+
+# 2026-12-02 19:05:33.410982
++/add backend/core/views.py backend/core/services.py backend/core/serializers.py
++Проверь вызов create_booking во views.py и поля AuditLogSerializer — при проверке вылетает ошибка по mechanic_id и booking_id. Исправь.
+
+# 2026-12-02 19:21:08.119405
++/add backend/core/serializers.py backend/core/tests.py
++Сначала напиши регрессионный тест test_service_duration_must_be_positive, который проверяет, что услугу с длительностью 0 минут создать нельзя.
+
+# 2026-12-02 19:26:45.902114
++Теперь добавь валидацию validate_duration_minutes в ServiceSerializer, чтобы длительность услуги была не меньше 1 минуты.
+
+# 2026-12-02 19:40:12.664321
++/add backend/core/tests.py backend/core/permissions.py backend/core/views.py
++Напиши падающий тест test_mechanic_cannot_create_client_vehicle: пользователь с ролью mechanic не должен иметь права создавать автомобили через /api/vehicles/.
+
+# 2026-12-02 19:48:55.301944
++Добавь permission класс IsClientOrAdmin в permissions.py и примени его к операциям записи в VehicleViewSet, чтобы механик получал 403.
+
+# 2026-12-02 20:15:19.774102
++/clear
++/add backend/core/views.py backend/core/management/commands/seed_demo.py frontend/src/App.jsx frontend/src/api.js
++Доработай SQL CSV-отчёт с LEFT JOIN и условиями дат в ON, команду seed_demo (3 роли, 20 услуг, 30 броней) и интерфейс на React с состояниями загрузки, пустого списка и ошибки.
+
+# 2026-12-02 20:48:04.215889
++/clear
++/add backend/core/views.py backend/core/serializers.py backend/core/permissions.py backend/core/services.py
++Проведи аудит безопасности всего backend: проверь права доступа по ролям, защиту от IDOR, отзыв JWT refresh-токенов, параметризацию SQL в отчёте и валидацию.
+
+# 2026-12-03 11:30:22.519044
++/add scripts/concurrent_booking.py backend/core/tests.py README.md
++Проверь скрипт конкурентного бронирования на 10 параллельных запросов и добавь инструкции запуска на Windows.
